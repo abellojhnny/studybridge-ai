@@ -47,6 +47,16 @@ final class App
     private function registerRoutes(): void
     {
         $this->get('/', 'HomeController@index');
+        $this->get('/login', 'AuthController@login');
+        $this->post('/login', 'AuthController@login');
+        $this->get('/register', 'AuthController@register');
+        $this->post('/register', 'AuthController@register');
+        $this->get('/logout', 'AuthController@logout');
+        $this->get('/forgot-password', 'AuthController@forgotPassword');
+        $this->post('/forgot-password', 'AuthController@forgotPassword');
+        $this->get('/reset-password', 'AuthController@resetPassword');
+        $this->post('/reset-password', 'AuthController@resetPassword');
+        $this->get('/dashboard', 'DashboardController@index');
     }
 
     public function get(string $path, string $handler): void
