@@ -27,6 +27,24 @@ final class Lookup extends Model
         )->fetchAll();
     }
 
+    public function subjectName(int $id): string
+    {
+        $statement = $this->db->prepare('SELECT name FROM subjects WHERE id = :id LIMIT 1');
+        $statement->execute(['id' => $id]);
+        $name = $statement->fetchColumn();
+
+        return $name === false ? '' : (string) $name;
+    }
+
+    public function courseName(int $id): string
+    {
+        $statement = $this->db->prepare('SELECT name FROM courses WHERE id = :id LIMIT 1');
+        $statement->execute(['id' => $id]);
+        $name = $statement->fetchColumn();
+
+        return $name === false ? '' : (string) $name;
+    }
+
     public function categories(): array
     {
         return $this->db->query(

@@ -29,6 +29,7 @@
                             <td><span class="verification status-<?= strtolower(str_replace('_', '-', $resource['verification_status'])) ?>"><?= $this->escape(str_replace('_', ' ', $resource['verification_status'])) ?></span></td>
                             <td><?= (int) $resource['download_count'] ?></td>
                             <td class="table-actions">
+                                <a class="icon-action" href="<?= $this->escape(BASE_URL) ?>/resources/analysis?id=<?= (int) $resource['id'] ?>" title="View analysis"><i class="bi bi-stars"></i></a>
                                 <a class="icon-action" href="<?= $this->escape(BASE_URL) ?>/resources/edit?id=<?= (int) $resource['id'] ?>" title="Edit"><i class="bi bi-pencil"></i></a>
                                 <form method="post" action="<?= $this->escape(BASE_URL) ?>/resources/delete" onsubmit="return confirm('Delete this resource permanently?')">
                                     <input type="hidden" name="csrf_token" value="<?= $this->escape($_SESSION['csrf_token'] ?? '') ?>">

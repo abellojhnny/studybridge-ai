@@ -6,16 +6,24 @@ require_once APP_PATH . '/core/Controller.php';
 require_once APP_PATH . '/middleware/AuthMiddleware.php';
 require_once APP_PATH . '/models/Resource.php';
 require_once APP_PATH . '/models/Lookup.php';
+require_once APP_PATH . '/models/Verification.php';
+require_once APP_PATH . '/models/Engagement.php';
+require_once APP_PATH . '/services/DocumentExtractionService.php';
+require_once APP_PATH . '/services/DocumentAnalysisService.php';
 
 final class ResourceController extends Controller
 {
     private Resource $resources;
     private Lookup $lookup;
+    private Verification $verification;
+    private Engagement $engagement;
 
     public function __construct()
     {
         $this->resources = new Resource();
         $this->lookup = new Lookup();
+        $this->verification = new Verification();
+        $this->engagement = new Engagement();
     }
 
     public function index(): void
@@ -156,6 +164,66 @@ final class ResourceController extends Controller
         $this->redirect('uploads');
     }
 
+    public function analysis(): void
+    {
+        AuthMiddleware::requireLogin();
+        $user = AuthMiddleware::user();
+        $id = (int) ($_GET['id'] ?? 0);
+        $resource = $this->resources->findOwned($id, (int) $user['id']);
+
+        if ($resource === null) {
+            http_response_code(404);
+            require APP_PATH . '/views/errors/404.php';
+            return;
+        }
+
+        $this->view('uploads/analysis', [
+            'pageTitle' => 'AI Analysis Result',
+            'resource' => $resource,
+            'csrfToken' => $this->csrfToken(),
+            'latest' => $this->verification->getLatest($id),
+            'history' => $this->verification->getHistory($id),
+        ]);
+    }
+
+    public function retryAnalysis(): void
+    {
+        AuthMiddleware::requireLogin();
+
+        if (!$this->isPost() || !$this->verifyCsrfToken()) {
+            http_response_code(405);
+            return;
+        }
+
+        $user = AuthMiddleware::user();
+        $id = (int) ($_POST['id'] ?? 0);
+        $resource = $this->resources->findOwned($id, (int) $user['id']);
+
+        if ($resource === null) {
+            http_response_code(404);
+            return;
+        }
+
+        $file = $this->resources->getFile($id);
+        if ($file !== null) {
+            $this->runAnalysis(
+                $id,
+                (string) $file['storage_path'],
+                (string) $file['mime_type'],
+                [
+                    'title' => $resource['title'],
+                    'subject' => $resource['subject_name'] ?? '',
+                    'course' => $resource['course_name'] ?? '',
+                ],
+                (int) $user['id'],
+                'uploader'
+            );
+        }
+
+        $this->flash('success', 'Document analysis was retried.');
+        $this->redirect('resources/analysis?id=' . $id);
+    }
+
     public function download(): void
     {
         AuthMiddleware::requireLogin();
@@ -225,9 +293,28 @@ final class ResourceController extends Controller
         }
 
         $mimeType = $this->detectMimeType((string) $upload['tmp_name']);
-        if (!in_array($mimeType, array_values($allowedExtensions), true)
-            || $mimeType !== $allowedExtensions[$extension]) {
+        $validMime = $mimeType === $allowedExtensions[$extension];
+
+        if ($extension === 'docx' && $validMime === false) {
+            $validMime = $mimeType === 'application/zip' && $this->isValidDocx((string) $upload['tmp_name']);
+        }
+
+        if ($extension === 'pptx' && $validMime === false) {
+            $validMime = $mimeType === 'application/zip' && $this->isValidPptx((string) $upload['tmp_name']);
+        }
+
+        if (!$validMime) {
             $this->renderCreateErrors(['The uploaded file MIME type does not match a supported document.']);
+            return;
+        }
+
+        if ($extension === 'docx' && !$this->isValidDocx((string) $upload['tmp_name'])) {
+            $this->renderCreateErrors(['The uploaded DOCX archive is incomplete or invalid.']);
+            return;
+        }
+
+        if ($extension === 'pptx' && !$this->isValidPptx((string) $upload['tmp_name'])) {
+            $this->renderCreateErrors(['The uploaded PPTX archive is incomplete or invalid.']);
             return;
         }
 
@@ -272,7 +359,10 @@ final class ResourceController extends Controller
         $data['file_hash'] = $fileHash;
 
         try {
+            $data['subject'] = $this->lookup->subjectName($data['subject_id']);
+            $data['course'] = $this->lookup->courseName($data['course_id']);
             $resourceId = $this->resources->create($data);
+            $this->runAnalysis($resourceId, $storagePath, $mimeType, $data, (int) $data['uploader_id'], 'uploader');
         } catch (Throwable $exception) {
             @unlink($storagePath);
             error_log('STUDYBRIDGE AI Resource Create Error: ' . $exception->getMessage());
@@ -280,8 +370,55 @@ final class ResourceController extends Controller
             return;
         }
 
-        $this->flash('success', 'Resource uploaded and queued for verification.');
+        $this->flash('success', 'Resource uploaded and analyzed. Review the verification result.');
         $this->redirect('uploads');
+    }
+
+    private function runAnalysis(int $resourceId, string $path, string $mimeType, array $declared, int $actorId, string $source): void
+    {
+        $extractor = new DocumentExtractionService();
+        $extraction = $extractor->extract($path, $mimeType);
+
+        if ($extraction['success'] !== true) {
+            $result = [
+                'detected_title' => null,
+                'detected_subject' => null,
+                'detected_course' => null,
+                'detected_topics' => [],
+                'detected_description' => null,
+                'confidence_score' => null,
+                'status' => 'PROCESSING_FAILED',
+                'explanation' => $extraction['error'],
+                'analyzer_mode' => 'basic_fallback',
+            ];
+            $this->verification->record($resourceId, $result, null, [
+                'actor_id' => $actorId,
+                'source' => $source,
+                'sample' => $extraction['text'],
+            ]);
+            return;
+        }
+
+        $textDirectory = STORAGE_PATH . '/extracted/resources';
+        if (!is_dir($textDirectory)) {
+            mkdir($textDirectory, 0750, true);
+        }
+
+        $textPath = $textDirectory . '/' . $resourceId . '-' . bin2hex(random_bytes(12)) . '.txt';
+        file_put_contents($textPath, $extraction['text'], LOCK_EX);
+
+        $analyzer = new DocumentAnalysisService();
+        $result = $analyzer->analyze($extraction['text'], [
+            'title' => $declared['title'],
+            'subject' => $declared['subject'],
+            'course' => $declared['course'],
+        ]);
+
+        $this->verification->record($resourceId, $result, $textPath, [
+            'actor_id' => $actorId,
+            'source' => $source,
+            'sample' => mb_substr($extraction['text'], 0, 5000),
+        ]);
     }
 
     private function validatedMetadata(bool $includePermission): array
@@ -333,6 +470,43 @@ final class ResourceController extends Controller
             'errors' => $errors,
             'old' => $_POST,
         ]);
+    }
+
+    private function isValidDocx(string $path): bool
+    {
+        $zip = new ZipArchive();
+        $opened = $zip->open($path);
+
+        if ($opened !== true) {
+            return false;
+        }
+
+        $documentXml = $zip->locateName('word/document.xml');
+        $zip->close();
+
+        return $documentXml !== false;
+    }
+
+    private function isValidPptx(string $path): bool
+    {
+        $zip = new ZipArchive();
+        $opened = $zip->open($path);
+
+        if ($opened !== true) {
+            return false;
+        }
+
+        $foundSlide = false;
+        for ($index = 0; $index < $zip->numFiles; $index++) {
+            $name = $zip->getNameIndex($index);
+            if ($name !== false && preg_match('#^ppt/slides/slide\d+\.xml$#', $name)) {
+                $foundSlide = true;
+                break;
+            }
+        }
+
+        $zip->close();
+        return $foundSlide;
     }
 
     private function detectMimeType(string $path): string

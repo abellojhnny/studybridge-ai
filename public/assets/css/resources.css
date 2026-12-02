@@ -361,6 +361,103 @@
     color: #b33a42;
 }
 
+.analysis-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.analysis-layout > section,
+.analysis-layout > aside {
+    padding: 28px;
+}
+
+.analysis-layout > aside {
+    border-left: 1px solid var(--resource-border);
+}
+
+.analysis-layout h2 {
+    margin-bottom: 16px;
+    font-size: 1.15rem;
+}
+
+.analysis-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: #4d687d;
+    background: #edf3f7;
+    font-family: Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.topic-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.topic-list span {
+    padding: 6px 8px;
+    border: 1px solid #d8e3ec;
+    border-radius: 5px;
+    color: #46647a;
+    background: #fafdff;
+    font-family: Arial, sans-serif;
+    font-size: 0.78rem;
+}
+
+.analysis-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    padding: 14px;
+    border: 1px solid #d8e3ec;
+    border-radius: 6px;
+    background: #f6f9fb;
+}
+
+.analysis-notice i {
+    color: var(--resource-blue);
+}
+
+.analysis-notice p {
+    margin: 0;
+}
+
+.history-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.history-list li {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.history-list span,
+.history-list time {
+    display: block;
+    font-family: Arial, sans-serif;
+}
+
+.history-list time {
+    color: #7d929f;
+    font-size: 0.72rem;
+}
+
+.history-list p {
+    margin: 6px 0 0;
+    color: #60758a;
+    font-size: 0.88rem;
+}
+
 @media (max-width: 992px) {
     .resource-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -371,6 +468,15 @@
     }
 
     .download-panel {
+        border-left: 0;
+        border-top: 1px solid var(--resource-border);
+    }
+
+    .analysis-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .analysis-layout > aside {
         border-left: 0;
         border-top: 1px solid var(--resource-border);
     }

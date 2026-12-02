@@ -66,6 +66,13 @@ final class App
         $this->get('/uploads/create', 'ResourceController@create');
         $this->post('/uploads/create', 'ResourceController@create');
         $this->get('/uploads', 'ResourceController@myUploads');
+        $this->get('/resources/analysis', 'ResourceController@analysis');
+        $this->post('/resources/bookmark', 'EngagementController@toggleBookmark');
+        $this->post('/resources/review', 'EngagementController@saveReview');
+        $this->post('/resources/review/delete', 'EngagementController@deleteReview');
+        $this->get('/bookmarks', 'EngagementController@bookmarks');
+        $this->get('/downloads', 'EngagementController@downloads');
+        $this->post('/resources/analysis/retry', 'ResourceController@retryAnalysis');
     }
 
     public function get(string $path, string $handler): void

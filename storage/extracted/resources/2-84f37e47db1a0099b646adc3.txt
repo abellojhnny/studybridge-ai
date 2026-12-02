@@ -1,0 +1,1 @@
+Introduction to Programming Variables, data types, conditional statements, loops, and basic algorithms.
