@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "StudyBridge: Start website",
+      "type": "shell",
+      "command": "if lsof -ti :8088 >/dev/null 2>&1; then open 'http://127.0.0.1:8088/'; else /Applications/XAMPP/xamppfiles/bin/php -S 127.0.0.1:8088 -t public public/router.php & open 'http://127.0.0.1:8088/'; fi",
+      "isBackground": false,
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "never",
+        "panel": "dedicated",
+        "close": true
+      }
+    }
+  ]
+}

@@ -57,9 +57,22 @@ final class ProfileController extends Controller
                         $errors[] = 'Profile picture must be JPG, PNG, or WebP and no larger than 2 MB.';
                     } else {
                         $directory = STORAGE_PATH . '/uploads/profiles';
-                        if (!is_dir($directory) && !mkdir($directory, 0750, true)) {
-                            $errors[] = 'Protected profile storage could not be prepared.';
-                        } else {
+                        if (!is_dir($directory)) {
+                            if (!@mkdir($directory, 0750, true) && !is_dir($directory)) {
+                                error_log('STUDYBRIDGE AI: Profile directory creation denied: ' . $directory);
+                                $errors[] = 'Protected profile storage could not be prepared.';
+                            }
+                        }
+
+                        if (!isset($errors) || $errors === [] || !in_array('Protected profile storage could not be prepared.', $errors, true)) {
+                            if (!is_writable($directory)) {
+                                error_log('STUDYBRIDGE AI: Profile directory is not writable: ' . $directory);
+                                $errors[] = 'Protected profile storage is not writable.';
+                            }
+                        }
+
+                        if (!in_array('Protected profile storage could not be prepared.', $errors, true)
+                            && !in_array('Protected profile storage is not writable.', $errors, true)) {
                             $storedName = bin2hex(random_bytes(18)) . '.' . $allowed[$mime];
                             $storedPath = $directory . '/' . $storedName;
                             if (!move_uploaded_file((string) $picture['tmp_name'], $storedPath)) {

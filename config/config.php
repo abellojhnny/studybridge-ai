@@ -39,7 +39,22 @@ define('DATABASE_PATH', ROOT_PATH . '/database');
 define('STORAGE_PATH', ROOT_PATH . '/storage');
 
 // Website URL
-define('BASE_URL', getenv('BASE_URL') ?: 'http://localhost/studybridge-ai/public');
+if (getenv('BASE_URL')) {
+    $baseUrl = rtrim((string) getenv('BASE_URL'), '/');
+} else {
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/');
+
+    if (str_contains($scriptName, '/public/index.php')) {
+        $baseUrl = $scheme . '://' . $host . '/studybridge-ai/public';
+    } elseif (str_contains($scriptName, '/public/')) {
+        $baseUrl = $scheme . '://' . $host . substr($scriptName, 0, (int) strpos($scriptName, '/public/') + 7);
+    } else {
+        $baseUrl = $scheme . '://' . $host;
+    }
+}
+define('BASE_URL', $baseUrl);
 
 // Database configuration
 define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
