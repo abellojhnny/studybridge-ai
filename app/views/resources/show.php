@@ -102,6 +102,30 @@
                     <?php endif; ?>
                 </div>
             </section>
+
+            <?php if (!empty($user)): ?>
+                <section class="report-section">
+                    <header><div><p class="resource-kicker">CONTENT SAFETY</p><h2>Report this resource</h2></div></header>
+                    <form class="report-form" method="post" action="<?= $this->escape(BASE_URL) ?>/resources/report">
+                        <input type="hidden" name="csrf_token" value="<?= $this->escape($csrfToken) ?>">
+                        <input type="hidden" name="resource_id" value="<?= (int) $resource['id'] ?>">
+                        <label class="form-label" for="report-category">Reason</label>
+                        <select class="form-select" id="report-category" name="category" required>
+                            <option value="">Select a reason</option>
+                            <option value="copyright">Copyright infringement</option>
+                            <option value="unauthorized_sharing">Unauthorized sharing</option>
+                            <option value="incorrect_information">Incorrect lesson information</option>
+                            <option value="inappropriate">Inappropriate content</option>
+                            <option value="malware">Malware or suspicious file</option>
+                            <option value="spam">Spam</option>
+                            <option value="misleading_title">Misleading resource title</option>
+                        </select>
+                        <label class="form-label mt-3" for="report-description">Details</label>
+                        <textarea class="form-control" id="report-description" name="description" rows="3" maxlength="2000" placeholder="Explain what should be reviewed."></textarea>
+                        <button class="btn btn-outline-danger mt-3" type="submit"><i class="bi bi-flag me-1"></i>Submit report</button>
+                    </form>
+                </section>
+            <?php endif; ?>
         </article>
     </main>
 </body>

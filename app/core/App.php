@@ -55,6 +55,9 @@ final class App
         $this->get('/forgot-password', 'AuthController@forgotPassword');
         $this->post('/forgot-password', 'AuthController@forgotPassword');
         $this->get('/reset-password', 'AuthController@resetPassword');
+        $this->get('/profile', 'ProfileController@index');
+        $this->post('/profile', 'ProfileController@index');
+        $this->get('/profile/picture', 'ProfileController@picture');
         $this->post('/reset-password', 'AuthController@resetPassword');
         $this->get('/dashboard', 'DashboardController@index');
         $this->get('/resources', 'ResourceController@index');
@@ -70,6 +73,7 @@ final class App
         $this->post('/resources/bookmark', 'EngagementController@toggleBookmark');
         $this->post('/resources/review', 'EngagementController@saveReview');
         $this->post('/resources/review/delete', 'EngagementController@deleteReview');
+        $this->post('/resources/report', 'ReportController@create');
         $this->get('/bookmarks', 'EngagementController@bookmarks');
         $this->get('/downloads', 'EngagementController@downloads');
         $this->get('/admin', 'AdminController@dashboard');

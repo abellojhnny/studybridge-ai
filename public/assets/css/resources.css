@@ -539,6 +539,24 @@
     color: #60758a;
 }
 
+.report-section {
+    padding: 28px;
+    border-top: 1px solid var(--resource-border);
+}
+
+.report-section header {
+    margin-bottom: 16px;
+}
+
+.report-section h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.report-form {
+    max-width: 620px;
+}
+
 @media (max-width: 992px) {
     .resource-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

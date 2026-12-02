@@ -1,0 +1,127 @@
+:root {
+    --profile-navy: #102a43;
+    --profile-blue: #1677b8;
+    --profile-light: #f4f7fb;
+    --profile-border: #dde6ed;
+}
+
+.profile-page {
+    min-height: 100vh;
+    color: var(--profile-navy);
+    background: var(--profile-light);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: var(--profile-navy);
+    font-family: Arial, sans-serif;
+    text-decoration: none;
+}
+
+.profile-layout {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px;
+    border: 1px solid var(--profile-border);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.profile-layout > header {
+    margin-bottom: 24px;
+}
+
+.profile-kicker {
+    margin: 0 0 5px;
+    color: var(--profile-blue);
+    font-family: Arial, sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.profile-layout h1 {
+    margin: 0;
+    font-size: 2.25rem;
+}
+
+.profile-form {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+}
+
+.avatar-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.avatar-panel img,
+.avatar-placeholder {
+    width: 160px;
+    height: 160px;
+    border-radius: 8px;
+}
+
+.avatar-panel img {
+    object-fit: cover;
+    border: 1px solid var(--profile-border);
+}
+
+.avatar-placeholder {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--profile-border);
+    color: #7890a4;
+    background: #edf3f7;
+    font-size: 3.5rem;
+}
+
+.avatar-panel label {
+    margin-top: 14px;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+}
+
+.avatar-panel input {
+    width: 100%;
+    margin-top: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 0.78rem;
+}
+
+.avatar-panel small {
+    margin-top: 8px;
+    color: #7890a4;
+}
+
+.form-label {
+    font-family: Arial, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.profile-submit {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+    .profile-layout {
+        padding: 20px;
+    }
+
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .avatar-panel {
+        margin-bottom: 8px;
+    }
+}

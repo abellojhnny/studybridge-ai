@@ -64,6 +64,32 @@ final class User extends Model
         return (int) $this->db->lastInsertId();
     }
 
+    public function updateProfile(int $id, array $data): void
+    {
+        $statement = $this->db->prepare(
+            'UPDATE users
+             SET first_name = :first_name,
+                 last_name = :last_name,
+                 school_id = :school_id,
+                 course_id = :course_id,
+                 year_level = :year_level,
+                 institution_name = :institution_name,
+                 profile_picture = :profile_picture,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'school_id' => $data['school_id'] ?: null,
+            'course_id' => $data['course_id'] ?: null,
+            'year_level' => $data['year_level'] ?: null,
+            'institution_name' => $data['institution_name'] ?: null,
+            'profile_picture' => $data['profile_picture'],
+            'id' => $id,
+        ]);
+    }
+
     public function updateLastLogin(int $id): void
     {
         $statement = $this->db->prepare(

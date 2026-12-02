@@ -154,15 +154,12 @@ final class AuthController extends Controller
             $password = (string) ($_POST['password'] ?? '');
             $confirmation = (string) ($_POST['password_confirmation'] ?? '');
 
-            if (mb_strlen($password) < 10
-                || !preg_match('/[A-Z]/', $password)
-                || !preg_match('/[a-z]/', $password)
-                || !preg_match('/[0-9]/', $password)
+            if (mb_strlen($password) < 8
                 || !hash_equals($password, $confirmation)) {
                 $this->view('auth/reset-password', [
                     'pageTitle' => 'Reset Password',
                     'csrfToken' => $this->csrfToken(),
-                    'error' => 'Use 10+ characters with uppercase, lowercase, and numbers, and match the confirmation.',
+                    'error' => 'Use at least 8 characters and make sure the confirmation matches.',
                     'token' => $token,
                 ]);
                 return;
@@ -283,11 +280,8 @@ final class AuthController extends Controller
         if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Enter a valid email address.';
         }
-        if (mb_strlen($data['password']) < 10) {
-            $errors[] = 'Password must be at least 10 characters.';
-        }
-        if (!preg_match('/[A-Z]/', $data['password']) || !preg_match('/[a-z]/', $data['password']) || !preg_match('/[0-9]/', $data['password'])) {
-            $errors[] = 'Password must include uppercase, lowercase, and numeric characters.';
+        if (mb_strlen($data['password']) < 8) {
+            $errors[] = 'Password must be at least 8 characters.';
         }
         if (!hash_equals($data['password'], $data['password_confirmation'])) {
             $errors[] = 'Password confirmation does not match.';

@@ -76,7 +76,7 @@
                         <div class="col-sm-6">
                             <label class="form-label" for="password">Password</label>
                             <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required>
-                            <div class="form-text">10+ characters with upper, lower, and numbers.</div>
+                            <div class="form-text">Use at least 8 characters.</div>
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label" for="password_confirmation">Confirm password</label>
