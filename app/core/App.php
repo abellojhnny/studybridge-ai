@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Simple PSR-4-style class autoloader and front-controller router.
+ */
+final class App
+{
+    private array $routes = [];
+
+    public function __construct()
+    {
+        spl_autoload_register([$this, 'autoload']);
+        $this->registerRoutes();
+    }
+
+    private function autoload(string $className): void
+    {
+        $prefixes = [
+            '' => APP_PATH,
+        ];
+
+        foreach ($prefixes as $prefix => $baseDirectory) {
+            if ($prefix !== '' && str_starts_with($className, $prefix) === false) {
+                continue;
+            }
+
+            $relativeClass = $prefix === ''
+                ? $className
+                : substr($className, strlen($prefix));
+
+            $file = $baseDirectory . '/' . str_replace('\\', '/', $relativeClass) . '.php';
+
+            if (is_file($file)) {
+                require_once $file;
+                return;
+            }
+        }
+
+        $coreFile = APP_PATH . '/core/' . $className . '.php';
+        if (is_file($coreFile)) {
+            require_once $coreFile;
+        }
+    }
+
+    private function registerRoutes(): void
+    {
+        $this->get('/', 'HomeController@index');
+    }
+
+    public function get(string $path, string $handler): void
+    {
+        $this->routes['GET'][$this->normalizePath($path)] = $handler;
+    }
+
+    public function post(string $path, string $handler): void
+    {
+        $this->routes['POST'][$this->normalizePath($path)] = $handler;
+    }
+
+    public function dispatch(): void
+    {
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+        $scriptDirectory = str_replace(
+            '\\',
+            '/',
+            dirname($_SERVER['SCRIPT_NAME'] ?? '/')
+        );
+
+        if ($scriptDirectory !== '/' && $scriptDirectory !== '.') {
+            $path = '/' . ltrim(substr($path, strlen(rtrim($scriptDirectory, '/'))), '/');
+        }
+
+        $path = $this->normalizePath($path);
+        $handler = $this->routes[$method][$path] ?? null;
+
+        if ($handler === null) {
+            http_response_code(404);
+            require APP_PATH . '/views/errors/404.php';
+            return;
+        }
+
+        [$controllerName, $actionName] = explode('@', $handler, 2);
+        $controllerFile = APP_PATH . '/controllers/' . $controllerName . '.php';
+
+        if (!is_file($controllerFile)) {
+            throw new RuntimeException('Controller not found: ' . $controllerName);
+        }
+
+        require_once $controllerFile;
+
+        if (!class_exists($controllerName)) {
+            throw new RuntimeException('Controller class not found: ' . $controllerName);
+        }
+
+        $controller = new $controllerName();
+
+        if (!method_exists($controller, $actionName)) {
+            throw new RuntimeException('Controller action not found: ' . $controllerName . '@' . $actionName);
+        }
+
+        $controller->{$actionName}();
+    }
+
+    private function normalizePath(string $path): string
+    {
+        $path = '/' . trim($path, '/');
+        return $path === '/' ? '/' : rtrim($path, '/');
+    }
+}
