@@ -57,6 +57,15 @@ final class App
         $this->get('/reset-password', 'AuthController@resetPassword');
         $this->post('/reset-password', 'AuthController@resetPassword');
         $this->get('/dashboard', 'DashboardController@index');
+        $this->get('/resources', 'ResourceController@index');
+        $this->get('/resources/show', 'ResourceController@show');
+        $this->get('/resources/edit', 'ResourceController@edit');
+        $this->post('/resources/edit', 'ResourceController@edit');
+        $this->post('/resources/delete', 'ResourceController@delete');
+        $this->get('/resources/download', 'ResourceController@download');
+        $this->get('/uploads/create', 'ResourceController@create');
+        $this->post('/uploads/create', 'ResourceController@create');
+        $this->get('/uploads', 'ResourceController@myUploads');
     }
 
     public function get(string $path, string $handler): void

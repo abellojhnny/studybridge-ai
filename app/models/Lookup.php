@@ -19,4 +19,18 @@ final class Lookup extends Model
             "SELECT id, name, code FROM courses WHERE status = 'active' ORDER BY name"
         )->fetchAll();
     }
+
+    public function subjects(): array
+    {
+        return $this->db->query(
+            "SELECT id, name, code FROM subjects WHERE status = 'active' ORDER BY name"
+        )->fetchAll();
+    }
+
+    public function categories(): array
+    {
+        return $this->db->query(
+            "SELECT id, name, slug FROM categories WHERE status = 'active' ORDER BY name"
+        )->fetchAll();
+    }
 }
