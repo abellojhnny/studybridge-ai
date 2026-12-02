@@ -31,6 +31,20 @@
             <span class="result-count">Page <?= (int) $page ?> of <?= (int) $totalPages ?></span>
         </header>
 
+        <form class="library-filter" method="get" action="<?= $this->escape(BASE_URL) ?>/resources">
+            <div class="filter-search"><i class="bi bi-search"></i><input class="form-control" name="q" value="<?= $this->escape($filters['query']) ?>" placeholder="Search title, topic, subject, or course"></div>
+            <select class="form-select" name="subject"><option value="">All subjects</option><?php foreach ($subjects as $subject): ?><option value="<?= $this->escape($subject['name']) ?>" <?= $filters['subject'] === $subject['name'] ? 'selected' : '' ?>><?= $this->escape($subject['name']) ?></option><?php endforeach; ?></select>
+            <select class="form-select" name="course"><option value="">All courses</option><?php foreach ($courses as $course): ?><option value="<?= $this->escape($course['name']) ?>" <?= $filters['course'] === $course['name'] ? 'selected' : '' ?>><?= $this->escape($course['name']) ?></option><?php endforeach; ?></select>
+            <select class="form-select" name="school"><option value="">All schools</option><?php foreach ($schools as $school): ?><option value="<?= $this->escape($school['name']) ?>" <?= $filters['school'] === $school['name'] ? 'selected' : '' ?>><?= $this->escape($school['name']) ?></option><?php endforeach; ?></select>
+            <input class="form-control" name="education_level" value="<?= $this->escape($filters['education_level']) ?>" placeholder="Education level">
+            <input class="form-control" name="academic_year" value="<?= $this->escape($filters['academic_year']) ?>" placeholder="Academic year">
+            <input class="form-control" name="language" value="<?= $this->escape($filters['language']) ?>" placeholder="Language">
+            <select class="form-select" name="resource_type"><option value="">All types</option><?php foreach (['document'=>'Document','module'=>'Module','lecture_notes'=>'Lecture notes','activity'=>'Activity'] as $value=>$label): ?><option value="<?= $value ?>" <?= $filters['resource_type'] === $value ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select>
+            <select class="form-select" name="sort"><option value="most_recent" <?= $filters['sort'] === 'most_recent' ? 'selected' : '' ?>>Most recent</option><option value="most_downloaded" <?= $filters['sort'] === 'most_downloaded' ? 'selected' : '' ?>>Most downloaded</option><option value="highest_rated" <?= $filters['sort'] === 'highest_rated' ? 'selected' : '' ?>>Highest rated</option><option value="most_bookmarked" <?= $filters['sort'] === 'most_bookmarked' ? 'selected' : '' ?>>Most bookmarked</option></select>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a class="filter-reset" href="<?= $this->escape(BASE_URL) ?>/resources">Reset</a>
+        </form>
+
         <?php if ($resources === []): ?>
             <section class="empty-state">
                 <i class="bi bi-journals"></i>

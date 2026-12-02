@@ -12,8 +12,13 @@ final class Engagement extends Model
         $params = [];
 
         if ($filters['query'] !== '') {
-            $where[] = '(r.title LIKE :query OR r.description LIKE :query OR r.topic LIKE :query OR sub.name LIKE :query OR c.name LIKE :query)';
-            $params['query'] = '%' . $filters['query'] . '%';
+            $search = '%' . $filters['query'] . '%';
+            $where[] = '(r.title LIKE :query_title OR r.description LIKE :query_description OR r.topic LIKE :query_topic OR sub.name LIKE :query_subject OR c.name LIKE :query_course)';
+            $params['query_title'] = $search;
+            $params['query_description'] = $search;
+            $params['query_topic'] = $search;
+            $params['query_subject'] = $search;
+            $params['query_course'] = $search;
         }
         if ($filters['subject'] !== '') {
             $where[] = 'sub.name = :subject';
@@ -88,8 +93,13 @@ final class Engagement extends Model
         $params = [];
 
         if ($filters['query'] !== '') {
-            $where[] = '(r.title LIKE :query OR r.description LIKE :query OR r.topic LIKE :query OR sub.name LIKE :query OR c.name LIKE :query)';
-            $params['query'] = '%' . $filters['query'] . '%';
+            $search = '%' . $filters['query'] . '%';
+            $where[] = '(r.title LIKE :query_title OR r.description LIKE :query_description OR r.topic LIKE :query_topic OR sub.name LIKE :query_subject OR c.name LIKE :query_course)';
+            $params['query_title'] = $search;
+            $params['query_description'] = $search;
+            $params['query_topic'] = $search;
+            $params['query_subject'] = $search;
+            $params['query_course'] = $search;
         }
         if ($filters['subject'] !== '') {
             $where[] = 'sub.name = :subject';

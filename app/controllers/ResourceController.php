@@ -31,14 +31,30 @@ final class ResourceController extends Controller
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $limit = 12;
         $offset = ($page - 1) * $limit;
-        $resources = $this->resources->listPublished($limit, $offset);
-        $total = $this->resources->countPublished();
+        $filters = [
+            'query' => trim((string) ($_GET['q'] ?? '')),
+            'subject' => trim((string) ($_GET['subject'] ?? '')),
+            'course' => trim((string) ($_GET['course'] ?? '')),
+            'school' => trim((string) ($_GET['school'] ?? '')),
+            'education_level' => trim((string) ($_GET['education_level'] ?? '')),
+            'academic_year' => trim((string) ($_GET['academic_year'] ?? '')),
+            'language' => trim((string) ($_GET['language'] ?? '')),
+            'resource_type' => trim((string) ($_GET['resource_type'] ?? '')),
+            'sort' => (string) ($_GET['sort'] ?? 'most_recent'),
+        ];
+
+        $resources = $this->engagement->searchResources($filters, $limit, $offset);
+        $total = $this->engagement->countSearch($filters);
 
         $this->view('resources/index', [
             'pageTitle' => 'Learning Resources',
             'resources' => $resources,
             'page' => $page,
             'totalPages' => max(1, (int) ceil($total / $limit)),
+            'filters' => $filters,
+            'subjects' => $this->lookup->subjects(),
+            'courses' => $this->lookup->courses(),
+            'schools' => $this->lookup->schools(),
             'user' => AuthMiddleware::user(),
         ]);
     }
@@ -54,11 +70,16 @@ final class ResourceController extends Controller
             return;
         }
 
+        $user = AuthMiddleware::user();
         $this->view('resources/show', [
             'pageTitle' => $resource['title'],
             'resource' => $resource,
             'file' => $this->resources->getFile($id),
-            'user' => AuthMiddleware::user(),
+            'user' => $user,
+            'csrfToken' => $this->csrfToken(),
+            'bookmarked' => $user ? $this->engagement->isBookmarked($id, (int) $user['id']) : false,
+            'reviews' => $this->engagement->listReviews($id),
+            'userReview' => $user ? $this->engagement->findUserReview($id, (int) $user['id']) : null,
         ]);
     }
 

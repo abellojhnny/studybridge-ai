@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $this->escape($pageTitle) ?> | <?= $this->escape(APP_NAME) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="<?= $this->escape(BASE_URL) ?>/assets/css/admin.css" rel="stylesheet">
+</head>
+<body class="admin-page"><div class="admin-shell">
+<aside class="admin-sidebar"><a class="admin-brand" href="<?= $this->escape(BASE_URL) ?>/admin"><i class="bi bi-journal-bookmark-fill"></i><span><?= $this->escape(APP_NAME) ?></span></a><nav><a href="<?= $this->escape(BASE_URL) ?>/admin"><i class="bi bi-grid"></i>Overview</a><a class="active" href="<?= $this->escape(BASE_URL) ?>/admin/users"><i class="bi bi-person-lines-fill"></i>Users</a><a href="<?= $this->escape(BASE_URL) ?>/admin/resources"><i class="bi bi-files"></i>Resources</a><a href="<?= $this->escape(BASE_URL) ?>/admin/reports"><i class="bi bi-flag"></i>Reports</a><a href="<?= $this->escape(BASE_URL) ?>/admin/organizations"><i class="bi bi-building"></i>Organizations</a></nav></aside>
+<main class="admin-main"><header class="admin-header"><div><p>ADMINISTRATION</p><h1>User management</h1></div></header>
+<div class="admin-table-panel"><div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>School</th><th>Update</th></tr></thead><tbody>
+<?php foreach ($users as $managedUser): ?><tr><td><strong><?= $this->escape(trim($managedUser['first_name'] . ' ' . $managedUser['last_name'])) ?></strong><span><?= $this->escape($managedUser['email']) ?></span></td><td><?= $this->escape(ucfirst($managedUser['role'])) ?></td><td><span class="status-label"><?= $this->escape(ucfirst($managedUser['status'])) ?></span></td><td><?= $this->escape($managedUser['school_name'] ?: 'Not specified') ?></td><td><form class="inline-form" method="post" action="<?= $this->escape(BASE_URL) ?>/admin/users/update"><input type="hidden" name="csrf_token" value="<?= $this->escape($csrfToken) ?>"><input type="hidden" name="id" value="<?= (int) $managedUser['id'] ?>"><select name="role"><option value="student" <?= $managedUser['role']==='student'?'selected':'' ?>>Student</option><option value="teacher" <?= $managedUser['role']==='teacher'?'selected':'' ?>>Teacher</option><option value="organization" <?= $managedUser['role']==='organization'?'selected':'' ?>>Organization</option><option value="admin" <?= $managedUser['role']==='admin'?'selected':'' ?>>Admin</option></select><select name="status"><option value="active" <?= $managedUser['status']==='active'?'selected':'' ?>>Active</option><option value="pending" <?= $managedUser['status']==='pending'?'selected':'' ?>>Pending</option><option value="suspended" <?= $managedUser['status']==='suspended'?'selected':'' ?>>Suspended</option><option value="deleted" <?= $managedUser['status']==='deleted'?'selected':'' ?>>Deleted</option></select><button type="submit"><i class="bi bi-check-lg"></i></button></form></td></tr><?php endforeach; ?>
+</tbody></table></div></div>
+</main></div></body></html>

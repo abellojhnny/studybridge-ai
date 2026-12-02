@@ -72,6 +72,15 @@ final class App
         $this->post('/resources/review/delete', 'EngagementController@deleteReview');
         $this->get('/bookmarks', 'EngagementController@bookmarks');
         $this->get('/downloads', 'EngagementController@downloads');
+        $this->get('/admin', 'AdminController@dashboard');
+        $this->get('/admin/users', 'AdminController@users');
+        $this->post('/admin/users/update', 'AdminController@updateUser');
+        $this->get('/admin/resources', 'AdminController@resources');
+        $this->post('/admin/resources/update', 'AdminController@updateResource');
+        $this->get('/admin/reports', 'AdminController@reports');
+        $this->post('/admin/reports/update', 'AdminController@updateReport');
+        $this->get('/admin/organizations', 'AdminController@organizations');
+        $this->post('/admin/organizations/update', 'AdminController@updateOrganization');
         $this->post('/resources/analysis/retry', 'ResourceController@retryAnalysis');
     }
 
